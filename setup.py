@@ -2,7 +2,7 @@ import os
 from setuptools import setup, find_packages
 from glob import glob
 
-package_name = 'hex_ros_arm_comp'
+package_name = 'hex_ros_demo_arm_comp'
 
 
 def get_files(tar: str, src: str):
@@ -38,7 +38,7 @@ setup(
     license='Apache-2.0',
     entry_points={
         'console_scripts': [
-            'arm_comp = hex_ros_arm_comp.arm_comp:main',
+            'arm_comp = hex_ros_demo_arm_comp.arm_comp:main',
         ],
     },
 )

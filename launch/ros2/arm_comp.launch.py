@@ -14,7 +14,7 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
-    comp_pkg_path = FindPackageShare('hex_ros_arm_comp')
+    comp_pkg_path = FindPackageShare('hex_ros_demo_arm_comp')
     urdf_pkg_path = FindPackageShare('hex_ros_urdf_archer_y6')
 
     # arm_comp node
@@ -24,7 +24,7 @@ def generate_launch_description():
         [urdf_pkg_path, "urdf", "gr100_comp.urdf"])
 
     arm_comp_node = Node(
-        package='hex_ros_arm_comp',
+        package='hex_ros_demo_arm_comp',
         executable='arm_comp',
         name='arm_comp',
         output="screen",
