@@ -4,7 +4,7 @@
 
 This package is a **gravity compensation demo** for the Archer Y6 arm that works in **both ROS 1 and ROS 2**.
 
-The node first drives the arm to a stable start pose, then switches into gravity compensation: at every control cycle it reads the latest arm state, computes the joint torques needed to hold a virtual extra end-effector payload, and publishes a `MIT` control command with zero stiffness/damping. The robot driver (or the [`hex_ros_sim_archer_y6`](../hex_ros_sim_archer_y6) simulator) adds the model gravity/coriolis compensation, so the arm "floats" and can be moved by hand.
+The node first drives the arm to a stable start pose, then switches into gravity compensation: at every control cycle it reads the latest arm state, computes the joint torques needed to hold a virtual extra end-effector payload, and publishes a `MIT` control command with zero stiffness/damping. The robot driver (or the simulator) adds the model gravity/coriolis compensation, so the arm "floats" and can be moved by hand. Simulation currently supports Archer only.
 
 A keyboard interface (see [`hex_ros_teleop_keyboard`](../hex_ros_teleop_keyboard)) is used for runtime control:
 
@@ -24,7 +24,8 @@ Ensure the following software is installed:
 
 * **ROS**: Refer to the [ROS Installation guide](http://wiki.ros.org/ROS/Installation)
 * **hex_ros_msgs**: provides the robot/teleop message definitions.
-* **hex_ros_urdf_archer_y6**: provides the `gr100_comp.urdf` used for the dynamics model.
+* **hex_ros_urdf_archer_y6** (or **hex_ros_urdf_firefly_y6_h2_40**): provides the `gr100_comp.urdf` used for the dynamics model.
+* **hex_ros_robot_arm**: provides the real-arm driver used by `real_comp`.
 * A state/control source for the arm, e.g. **hex_ros_sim_archer_y6**.
 * A keyboard source, e.g. **hex_ros_teleop_keyboard**.
 
@@ -74,8 +75,9 @@ Ensure the following software is installed:
 1. Install necessary dependencies:
 
    ```shell
-   pip3 install 'hex-util-msg>=0.1.0a0'
-   pip3 install 'hex-util-ros>=0.0.1a0'
+   pip3 install 'hex-util-msg>=0.1.0a4'
+   pip3 install 'hex-util-ros>=0.0.1a6'
+   pip3 install 'hex-driver-robot>=0.1.1a4'
    ```
 
 2. Create a workspace and navigate to the `src` directory:
@@ -147,3 +149,34 @@ Ensure the following software is installed:
    ```
 
 3. The arm moves to the stable pose and then enters gravity compensation. Press `q` to exit. To record data, use ROS's bag tools, e.g. `ros2 bag record -a`.
+
+### Real arm
+
+`real_comp.launch(.py)` starts the real arm driver and the `arm_comp` node:
+
+For ROS 1:
+
+```shell
+roslaunch hex_ros_demo_arm_comp real_comp.launch \
+    robot_host:=192.168.1.100 \
+    robot_port:=8439 \
+    robot_grip_type:=gr100 \
+    robot_type:=firefly_y6_h2_40 \
+    rviz:=true
+```
+
+For ROS 2:
+
+```shell
+ros2 launch hex_ros_demo_arm_comp real_comp.launch.py \
+    robot_host:=192.168.1.100 \
+    robot_port:=8439 \
+    robot_grip_type:=empty \
+    robot_type:=firefly_y6_h2_40 \
+    rviz:=true
+```
+
+- `robot_host` / `robot_port`: controller IP address and WebSocket port (default `192.168.1.100` / `8439`).
+- `robot_grip_type`: `gp100`, `gp80`, `gr100`, or `empty` (default `gr100` for ROS 1, `empty` for ROS 2).
+- `robot_type`: `archer_y6`, `firefly_y6`, or `firefly_y6_h2_40` (default `firefly_y6_h2_40`).
+- `rviz`: start RViz with the arm model (default `true`).

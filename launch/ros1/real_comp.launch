@@ -1,0 +1,47 @@
+<!--#######################################-->
+<!-- Copyright (c) 2026  Dong Zhaorui.     -->
+<!-- All rights reserved.                  -->
+<!-- Author: Dong Zhaorui 847235539@qq.com -->
+<!-- Date  : 2026-10-16                    -->
+<!--#######################################-->
+
+<launch>
+    <!-- ==================== arguments ==================== -->
+    <arg name="robot_host" default="192.168.1.100"/>
+    <arg name="robot_port" default="8439"/>
+    <arg name="robot_grip_type" default="gr100"/>
+    <arg name="robot_type" default="firefly_y6_h2_40"/>
+    <arg name="model_urdf"
+         default="$(eval (find('hex_ros_urdf_' + arg('robot_type'))
+                    + '/urdf/gr100_comp.urdf'))"/>
+    <arg name="rviz" default="true"/>
+    <!-- robot driver: archer.launch / firefly.launch -->
+    <arg name="robot_launch_file"
+         default="$(eval (find('hex_ros_robot_arm') + '/launch/ros1/'
+                    + arg('robot_type') + '.launch'))"/>
+
+    <!-- ==================== real arm driver ==================== -->
+    <include file="$(arg robot_launch_file)">
+        <arg name="robot_host" value="$(arg robot_host)"/>
+        <arg name="robot_port" value="$(arg robot_port)"/>
+        <arg name="robot_grip_type" value="$(arg robot_grip_type)"/>
+        <arg name="test" value="false"/>
+        <arg name="rviz" value="$(arg rviz)"/>
+    </include>
+
+    <!-- ==================== keyboard teleop ==================== -->
+    <include file="$(find hex_ros_teleop_keyboard)/launch/ros1/teleop_keyboard.launch"/>
+
+    <!-- ==================== gravity compensation node ==================== -->
+    <node name="arm_comp" pkg="hex_ros_demo_arm_comp" type="arm_comp.py" output="screen">
+        <!-- load default parameters -->
+        <rosparam file="$(find hex_ros_demo_arm_comp)/config/ros1/params.yaml"/>
+        <!-- robot model used for dynamics: hex_ros_urdf_<robot_type> -->
+        <param name="model_urdf" value="$(arg model_urdf)"/>
+        <!-- subscribe -->
+        <remap from="manip_state" to="manip_state"/>
+        <remap from="teleop_keyboard_state" to="teleop_keyboard_state"/>
+        <!-- publish -->
+        <remap from="manip_ctrl" to="manip_ctrl"/>
+    </node>
+</launch>

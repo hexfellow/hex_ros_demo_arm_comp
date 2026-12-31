@@ -9,6 +9,10 @@
     <!-- simulation arguments -->
     <arg name="viewer" default="true"/>
     <arg name="rviz" default="true"/>
+    <!-- dynamics model; simulation currently supports Archer only -->
+    <arg name="robot_type" default="archer_y6"/>
+    <!-- values: archer_y6 / firefly_y6 / firefly_y6_h2_40 -->
+    <arg name="model_urdf" default=""/>
 
     <!-- sim environment (mujoco + rviz, no built-in test ctrl) -->
     <include file="$(find hex_ros_sim_archer_y6)/launch/ros1/sim_archer_y6.launch">
@@ -21,5 +25,8 @@
     <include file="$(find hex_ros_teleop_keyboard)/launch/ros1/teleop_keyboard.launch"/>
 
     <!-- gravity compensation node -->
-    <include file="$(find hex_ros_demo_arm_comp)/launch/ros1/arm_comp.launch"/>
+    <include file="$(find hex_ros_demo_arm_comp)/launch/ros1/arm_comp.launch">
+        <arg name="robot_type" value="$(arg robot_type)"/>
+        <arg name="model_urdf" value="$(arg model_urdf)"/>
+    </include>
 </launch>

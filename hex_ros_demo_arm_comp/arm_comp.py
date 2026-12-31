@@ -143,8 +143,8 @@ class ArmComp:
                 eff=np.zeros(ARM_DOF),
                 kp=self.__arm_kp.copy(),
                 kd=self.__arm_kd.copy(),
-                lim_vel=np.array([10.0, 10.0, 10.0, 10.0, 10.0, 10.0]),
-                lim_acc=np.array([100.0, 100.0, 100.0, 100.0, 100.0, 100.0]),
+                lim_vel=np.array([5.0, 5.0, 5.0, 5.0, 5.0, 5.0]),
+                lim_acc=np.array([10.0, 10.0, 10.0, 10.0, 10.0, 10.0]),
             ),
             pose=self.__default_pose(),
         )
